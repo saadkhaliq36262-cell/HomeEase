@@ -4,7 +4,7 @@ import {Home,Search,User,Heart,ShoppingBag,Menu,X} from "lucide-react";import {u
 export default function Header(){const{cart,wish}=useStore();const[open,setOpen]=useState(false);const path=usePathname();useEffect(()=>setOpen(false),[path]);
 const n=Object.values(cart).reduce((a,b)=>a+b,0);
 const links=[["/shop","Shop all"],...categories.map(c=>[`/category/${c.slug}`,c.name])];
-return <header className="border-b border-sand bg-paper"><p className="bg-ink py-2 text-center text-xs text-white">Demo store. Free delivery over {money(SITE.freeOver)}</p>
+return <header className="border-b border-sand bg-paper"><p className="bg-ink py-2 text-center text-xs text-white">Free delivery over {money(SITE.freeOver)}</p>
 <div className="wrap flex flex-wrap items-center gap-4 py-3"><button className="lg:hidden" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
 <Link href="/" className="mr-auto flex items-center gap-2 font-display text-2xl"><Home className="text-leaf"/>{SITE.name}</Link>
 <form action="/shop" className="order-last flex w-full md:order-none md:w-72"><input name="q" className="field !rounded-r-none" placeholder="Search products" aria-label="Search products"/><button className="btn !rounded-l-none" aria-label="Search"><Search size={16}/></button></form>

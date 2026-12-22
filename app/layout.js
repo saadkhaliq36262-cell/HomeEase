@@ -1,6 +1,6 @@
 import "./globals.css";import Link from "next/link";import Header from "@/components/header";import {Provider} from "@/components/store";import {Newsletter} from "@/components/pages";import {SITE} from "@/lib/data";
-export const metadata={metadataBase:new URL(SITE.url),title:{default:"HomeEase | Home and kitchen store in Pakistan",template:"%s | HomeEase"},description:"Demo home and kitchen store with prices in PKR.",openGraph:{siteName:SITE.name,type:"website",locale:"en_PK"}};
+export const metadata={metadataBase:new URL(SITE.url),title:{default:"HomeEase | Home and kitchen store in Pakistan",template:"%s | HomeEase"},description:"Home and kitchen store in Pakistan with prices in PKR.",openGraph:{siteName:SITE.name,type:"website",locale:"en_PK"}};
 export default function Layout({children}){return <html lang="en"><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Figtree:wght@400;600;700&display=swap"/></head><body className="bg-paper font-body text-ink"><Provider><Header/><main className="wrap min-h-[60vh] py-8">{children}</main>
 <footer className="mt-16 bg-ink py-10 text-white"><div className="wrap space-y-4"><h2 className="font-display text-2xl">Get home ideas and offers</h2><Newsletter/>
 <nav className="flex flex-wrap gap-4 text-sm"><Link href="/shop">Shop</Link><Link href="/info#about">About</Link><Link href="/info#delivery">Delivery and returns</Link><Link href="/info#contact">Contact</Link></nav>
-<p className="text-sm">{SITE.email}, {SITE.phone} (placeholders). Demo store: no real orders are processed.</p></div></footer></Provider></body></html>}
+<p className="text-sm">{SITE.email} | {SITE.phone} | HomeEase Pakistan</p></div></footer></Provider></body></html>}
