@@ -1,0 +1,1 @@
+module.exports={content:["./app/**/*.js","./components/**/*.js"],theme:{extend:{colors:{ink:"#20302a",leaf:"#3f6652",sage:"#dfe8df",sand:"#eee4d3",paper:"#fbfaf7"},fontFamily:{display:["Fraunces","serif"],body:["Figtree","sans-serif"]}}}}

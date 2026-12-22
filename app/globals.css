@@ -1,0 +1,2 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+@layer components{.wrap{@apply mx-auto max-w-6xl px-4}.btn{@apply inline-flex items-center justify-center gap-2 rounded-full bg-leaf px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-50}.alt{@apply border border-leaf bg-transparent text-leaf hover:text-white}.h2{@apply mb-6 mt-14 font-display text-3xl}.grid4{@apply grid grid-cols-2 gap-4 lg:grid-cols-4}.field{@apply w-full rounded-lg border border-sand bg-white px-3 py-2.5}}

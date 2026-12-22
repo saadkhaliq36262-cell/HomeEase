@@ -1,0 +1,12 @@
+"use client";
+import Link from "next/link";import Image from "next/image";import {useState} from "react";import {Heart} from "lucide-react";
+import {useStore} from "./store";import {money} from "@/lib/data";
+export function Art({src,icon,alt,className="aspect-square"}){const[bad,setBad]=useState(false);
+return <div className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sand to-sage ${className}`}>
+{src&&!bad?<Image src={src} alt={alt} fill sizes="(max-width:768px) 50vw,25vw" className="object-cover" onError={()=>setBad(true)}/>:<span role="img" aria-label={alt} className="text-6xl">{icon}</span>}</div>}
+export function Buttons({p}){const{add,toggle,wish,cart}=useStore();const on=wish.includes(p.id);
+return <div className="flex gap-2"><button className="btn flex-1 !px-3" disabled={!p.inStock} onClick={()=>add(p.id)}>{!p.inStock?"Out of stock":cart[p.id]?`In cart (${cart[p.id]})`:"Add to cart"}</button>
+<button className="btn alt !px-3" aria-pressed={on} aria-label={`Wishlist ${p.name}`} onClick={()=>toggle(p.id)}><Heart size={16} fill={on?"currentColor":"none"}/></button></div>}
+export function Card({p}){return <article className="flex flex-col gap-2"><Link href={`/product/${p.slug}`} className="transition hover:-translate-y-1"><Art src={p.image} icon={p.icon} alt={p.name}/><h3 className="mt-2 font-semibold">{p.name}</h3></Link>
+<p className="text-sm">{money(p.price)} {p.oldPrice&&<><s className="opacity-50">{money(p.oldPrice)}</s> <b className="text-leaf">{Math.round(100-p.price/p.oldPrice*100)}% off</b></>}</p><div className="mt-auto"><Buttons p={p}/></div></article>}
+export const Grid=({items})=><div className="grid4">{items.map(p=><Card key={p.id} p={p}/>)}</div>;
