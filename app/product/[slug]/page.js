@@ -1,6 +1,6 @@
 import {notFound} from "next/navigation";import Link from "next/link";import {Art,Buttons,Grid} from "@/components/ui";import {products,categories,money,SITE} from "@/lib/data";
 export const generateStaticParams=()=>products.map(({slug})=>({slug}));
-const find=async p=>products.find(x=>x.slug===(await p).slug);
+const find=async p=>{const {slug}=await p;return products.find(x=>x.slug===slug);};
 export async function generateMetadata({params}){const p=await find(params);return p?{title:p.name,description:p.text,alternates:{canonical:`/product/${p.slug}`},openGraph:{title:p.name,description:p.text,images:p.image?[p.image]:[]}}:{}}
 export default async function P({params}){const p=await find(params);if(!p)notFound();const c=categories.find(x=>x.slug===p.category);
 const ld={"@context":"https://schema.org","@type":"Product",name:p.name,description:p.text,category:c.name,url:`${SITE.url}/product/${p.slug}`};
