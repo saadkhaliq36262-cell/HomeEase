@@ -1,1 +1,1 @@
-module.exports={images:{remotePatterns:[{protocol:"https",hostname:"maxummart.com"},{protocol:"https",hostname:"images.unsplash.com"},{protocol:"https",hostname:"images.pexels.com"}]}}
+module.exports={images:{unoptimized:true,remotePatterns:[{protocol:"https",hostname:"maxummart.com"},{protocol:"https",hostname:"images.unsplash.com"},{protocol:"https",hostname:"images.pexels.com"}]}}
