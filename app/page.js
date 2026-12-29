@@ -3,7 +3,7 @@ export const metadata={alternates:{canonical:"/"}};
 const H=({children,id})=><h2 id={id} className="h2">{children}</h2>;
 export default function Page(){return <>
 <section className="grid items-center gap-8 md:grid-cols-2"><div><h1 className="font-display text-5xl leading-tight md:text-6xl">Make everyday living better.</h1><p className="my-5 max-w-md text-lg">Practical pieces for a calmer kitchen and a tidier home.</p><div className="flex gap-3"><Link href="/shop" className="btn">Shop now</Link><a href="#collections" className="btn alt">Explore collections</a></div></div>
-<Art src="" icon="🍲🪴🫙" alt="Home and kitchen collection" className="aspect-[4/3]"/></section>
+<Art src="/hero.jpg" icon="🍲🪴🫙" alt="HomeEase home, kitchen, skincare, and lifestyle collection" className="aspect-[4/3]"/></section>
 <H id="collections">Shop by category</H><div className="grid4">{categories.map(c=><Link key={c.slug} href={`/category/${c.slug}`}><Art src={c.image} icon={c.icon} alt={c.name} className="aspect-[4/3]"/><h3 className="mt-2 font-semibold">{c.name}</h3><p className="text-sm">{c.text}</p></Link>)}</div>
 <H>Best sellers</H><Grid items={[0,3,18,5].map(i=>products[i])}/>
 <H>New arrivals</H><Grid items={products.slice(-4)}/>
