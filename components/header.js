@@ -11,4 +11,4 @@ return <header className="border-b border-sand bg-paper"><p className="bg-ink py
 <Link href="/info#account" aria-label="Account"><User/></Link>
 <Link href="/wishlist" aria-label="Wishlist" className="flex"><Heart/><sup>{wish.length||""}</sup></Link>
 <Link href="/cart" aria-label="Cart" className="flex"><ShoppingBag/><sup>{n||""}</sup></Link></div>
-<nav className={`wrap flex-col gap-3 pb-3 text-sm lg:flex lg:flex-row lg:justify-between ${open?"flex":"hidden"}`}>{links.map(([h,t])=><Link key={h} href={h} className="hover:text-leaf">{t}</Link>)}</nav></header>}
+<nav className={`wrap flex-col gap-3 pb-3 text-sm lg:flex lg:flex-row lg:flex-wrap lg:gap-x-5 lg:gap-y-2 ${open?"flex":"hidden"}`}>{links.map(([h,t])=><Link key={h} href={h} className="hover:text-leaf">{t}</Link>)}</nav></header>}

@@ -4,6 +4,18 @@ import {useStore} from "./store";import {money} from "@/lib/data";
 export function Art({src,icon,alt,className="aspect-square"}){const[bad,setBad]=useState(false);
 return <div className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sand to-sage ${className}`}>
 {src&&!bad?<Image src={src} alt={alt} fill sizes="(max-width:768px) 50vw,25vw" className="object-cover" onError={()=>setBad(true)}/>:<span role="img" aria-label={alt} className="text-6xl">{icon}</span>}</div>}
+export function Gallery({images=[],icon,alt}){const list=images.filter(Boolean);const[active,setActive]=useState(0);const[failed,setFailed]=useState({});
+const current=list[active]&&!failed[active]?list[active]:"";
+return <div className="space-y-3">
+<div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sand to-sage">
+{current?<Image src={current} alt={`${alt} - image ${active+1}`} fill sizes="(max-width:768px) 100vw,50vw" className="object-cover" onError={()=>setFailed(f=>({...f,[active]:true}))}/>:<span role="img" aria-label={alt} className="text-6xl">{icon}</span>}
+</div>
+{list.length>1&&<div className="grid grid-cols-4 gap-2 sm:gap-3">
+{list.map((src,i)=><button key={`${src}-${i}`} type="button" onClick={()=>setActive(i)} aria-label={`View image ${i+1} of ${alt}`} aria-current={active===i?"true":undefined} className={`relative aspect-square overflow-hidden rounded-xl border-2 bg-sand transition ${active===i?"border-leaf ring-2 ring-leaf/30":"border-transparent opacity-75 hover:opacity-100"}`}>
+{!failed[i]?<Image src={src} alt={`${alt} thumbnail ${i+1}`} fill sizes="25vw" className="object-cover" onError={()=>setFailed(f=>({...f,[i]:true}))}/>:<span className="text-xl">{icon}</span>}
+</button>)}
+</div>}
+</div>}
 export function Buttons({p}){const{add,toggle,wish,cart}=useStore();const on=wish.includes(p.id);
 return <div className="flex gap-2"><button className="btn flex-1 !px-3" disabled={!p.inStock} onClick={()=>add(p.id)}>{!p.inStock?"Out of stock":cart[p.id]?`In cart (${cart[p.id]})`:"Add to cart"}</button>
 <button className="btn alt !px-3" aria-pressed={on} aria-label={`Wishlist ${p.name}`} onClick={()=>toggle(p.id)}><Heart size={16} fill={on?"currentColor":"none"}/></button></div>}
