@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="HomeEase Icon">
+  <defs>
+    <mask id="bag-cutout">
+      <rect width="120" height="120" fill="white" />
+      <!-- Eyelet holes -->
+      <circle cx="43" cy="40" r="3.2" fill="black" />
+      <circle cx="77" cy="40" r="3.2" fill="black" />
+      <!-- Sweeping house roof cutout -->
+      <path d="M21 83 C34 73, 47 63, 60 54 C73 63, 84 71, 97 70" stroke="black" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <!-- 4-pane window cutout -->
+      <rect x="52" y="72" width="6.5" height="6.5" rx="1" fill="black" />
+      <rect x="61.5" y="72" width="6.5" height="6.5" rx="1" fill="black" />
+      <rect x="52" y="81.5" width="6.5" height="6.5" rx="1" fill="black" />
+      <rect x="61.5" y="81.5" width="6.5" height="6.5" rx="1" fill="black" />
+      <!-- Leaf clearance cutout -->
+      <path d="M46 105 C64 104, 88 94, 107 69 C92 73, 71 78, 46 105 Z" fill="black" />
+    </mask>
+    <mask id="leaf-vein">
+      <rect width="120" height="120" fill="white" />
+      <path d="M47 104 C66 96, 82 86, 97 75" stroke="black" stroke-width="2.6" stroke-linecap="round" fill="none" />
+    </mask>
+  </defs>
+
+  <!-- Handle + Shopping Bag Body in HomeEase Dark Green (#20302a) -->
+  <g mask="url(#bag-cutout)" fill="#20302a">
+    <path d="M43 32 C43 13, 77 13, 77 32" stroke="#20302a" stroke-width="8" stroke-linecap="round" fill="none" />
+    <path d="M29 31 C29 27, 32 25, 36 25 H84 C88 25, 91 27, 91 31 L97 92 C98 99, 93 104, 86 104 H34 C27 104, 22 99, 23 92 Z" />
+  </g>
+
+  <!-- Sweeping Leaf in HomeEase Leaf Green (#3f6652) -->
+  <path d="M47 104 C68 103, 91 93, 106 70 C89 74, 68 81, 47 104 Z" fill="#3f6652" mask="url(#leaf-vein)" />
+</svg>

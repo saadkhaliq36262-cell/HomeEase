@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Home, Search, User, Heart, ShoppingBag, Menu, X } from "lucide-react";
+import { Search, User, Heart, ShoppingBag, Menu, X } from "lucide-react";
 import { useStore } from "./store";
 import { SITE, categories } from "@/lib/data";
 
@@ -49,9 +49,21 @@ export default function Header() {
         >
           {open ? <X /> : <Menu />}
         </button>
-        <Link href="/" className="mr-auto flex items-center gap-2 font-display text-2xl">
-          <Home className="text-leaf" />
-          {SITE.name}
+        <Link href="/" className="mr-auto flex items-center py-0.5 pr-2" aria-label={SITE.name}>
+          <img
+            src="/brand/logo-mobile.svg"
+            alt="HomeEase"
+            width={150}
+            height={42}
+            className="h-9 w-auto sm:hidden"
+          />
+          <img
+            src="/brand/logo-main.svg"
+            alt="HomeEase — Everyday Essentials. Better Living."
+            width={195}
+            height={52}
+            className="hidden h-12 w-auto sm:block"
+          />
         </Link>
         <form action="/shop" className="order-last flex w-full md:order-none md:w-72">
           <input

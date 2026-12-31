@@ -9,6 +9,7 @@ export const metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "HomeEase | Home and kitchen store in Pakistan", template: "%s | HomeEase" },
   description: "Home and kitchen store in Pakistan with Cash on Delivery and prices in PKR.",
+  icons: { icon: "/icon.svg", shortcut: "/brand/favicon.svg" },
   openGraph: { siteName: SITE.name, type: "website", locale: "en_PK" },
 };
 
