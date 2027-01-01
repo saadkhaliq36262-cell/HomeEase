@@ -7,6 +7,6 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
-  const orders = findOrdersByUserId(user.id);
+  const orders = await findOrdersByUserId(user.id);
   return NextResponse.json({ ok: true, orders });
 }

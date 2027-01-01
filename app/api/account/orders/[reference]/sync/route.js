@@ -10,7 +10,7 @@ export async function POST(_req, { params }) {
   }
 
   const { reference } = await params;
-  const existing = findOrderByReference(reference);
+  const existing = await findOrderByReference(reference);
   if (!existing || existing.userId !== user.id) {
     return NextResponse.json({ ok: false, error: "Order not found." }, { status: 404 });
   }
@@ -35,7 +35,7 @@ export async function POST(_req, { params }) {
         updated_at: new Date().toISOString(),
       },
     };
-    upsertOrder(updated);
+    await upsertOrder(updated);
     return NextResponse.json({ ok: true, order: updated });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err.message || "Sync failed." }, { status: err.status || 500 });

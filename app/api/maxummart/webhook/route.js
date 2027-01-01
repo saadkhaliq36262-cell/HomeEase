@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { findOrderByReference, upsertOrder } from "@/lib/db";
+import { findOrderByReference, logMaxMartCall, upsertOrder } from "@/lib/db";
 
 export async function POST(req) {
   try {
@@ -21,9 +21,9 @@ export async function POST(req) {
     const payload = JSON.parse(rawBody || "{}");
     const order = payload?.order;
     if (order?.reference) {
-      const existing = findOrderByReference(order.reference);
+      const existing = await findOrderByReference(order.reference);
       if (existing) {
-        upsertOrder({
+        await upsertOrder({
           ...existing,
           maxum: {
             ...existing.maxum,
@@ -35,6 +35,13 @@ export async function POST(req) {
             tracking_url: order.tracking_url ?? existing.maxum?.tracking_url,
             updated_at: new Date().toISOString(),
           },
+        });
+        await logMaxMartCall({
+          order_reference: order.reference,
+          action: "WEBHOOK order.updated",
+          response_status: 200,
+          response_body: order,
+          success: true,
         });
       }
     }

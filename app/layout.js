@@ -2,7 +2,7 @@ import "./globals.css";
 import Link from "next/link";
 import Header from "@/components/header";
 import { Provider } from "@/components/store";
-import { Newsletter } from "@/components/pages";
+import NewsletterForm from "@/components/newsletter-form";
 import { SITE } from "@/lib/data";
 
 export const metadata = {
@@ -29,7 +29,7 @@ export default function Layout({ children }) {
           <footer className="mt-16 bg-ink py-10 text-white">
             <div className="wrap space-y-4">
               <h2 className="font-display text-2xl">Get home ideas and offers</h2>
-              <Newsletter />
+              <NewsletterForm />
               <nav className="flex flex-wrap gap-4 text-sm">
                 <Link href="/shop" className="hover:underline">Shop</Link>
                 <Link href="/account" className="hover:underline">My Account</Link>

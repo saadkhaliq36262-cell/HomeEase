@@ -13,7 +13,7 @@ export async function POST(req) {
       return NextResponse.json({ ok: false, error: "Email and password are required." }, { status: 422 });
     }
 
-    const user = findUserByEmail(email);
+    const user = await findUserByEmail(email);
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return NextResponse.json({ ok: false, error: "Invalid email or password." }, { status: 401 });
     }

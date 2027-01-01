@@ -1,14 +1,24 @@
 import { NextResponse } from "next/server";
-import { products, SITE } from "@/lib/data";
+import { SITE } from "@/lib/data";
 import { createOrder } from "@/lib/maxummart";
-import { findOrderByReference, readDb, upsertOrder } from "@/lib/db";
+import {
+  findOrderByReference,
+  listAllOrders,
+  listProductsFromDb,
+  logMaxMartCall,
+  upsertOrder,
+} from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
+import { sendAdminNewOrderEmail, sendCustomerOrderEmail } from "@/lib/email";
 
 const PHONE_RE = /^(\+92|0)3[0-9]{2}[ \-]?[0-9]{7}$/;
 
 export async function GET() {
-  const db = readDb();
-  return NextResponse.json({ ok: true, orders: db.orders });
+  const { response } = await requireAdmin();
+  if (response) return response;
+  const orders = await listAllOrders();
+  return NextResponse.json({ ok: true, orders });
 }
 
 export async function POST(req) {
@@ -16,7 +26,7 @@ export async function POST(req) {
     const body = await req.json();
     const reference = String(body?.reference || `HE-${Date.now()}`).trim();
 
-    const existing = findOrderByReference(reference);
+    const existing = await findOrderByReference(reference);
     if (existing) {
       return NextResponse.json({ ok: true, duplicate: true, order: existing }, { status: 200 });
     }
@@ -37,7 +47,7 @@ export async function POST(req) {
     }
     if (!PHONE_RE.test(phone)) {
       return NextResponse.json(
-        { ok: false, error: "Please enter a valid Pakistani mobile number (e.g. 0300 1234567)." },
+        { ok: false, error: "Please enter a valid Pakistani mobile number (e.g. 03485629326)." },
         { status: 422 }
       );
     }
@@ -47,8 +57,9 @@ export async function POST(req) {
       return NextResponse.json({ ok: false, error: "Cart is empty." }, { status: 422 });
     }
 
-    const productById = new Map(products.map((p) => [p.id, p]));
-    const productBySku = new Map(products.map((p) => [p.sku, p]));
+    const activeProducts = await listProductsFromDb(false);
+    const productById = new Map(activeProducts.map((p) => [p.id, p]));
+    const productBySku = new Map(activeProducts.map((p) => [p.sku, p]));
 
     const resolvedItems = [];
     let subtotal = 0;
@@ -78,6 +89,7 @@ export async function POST(req) {
         id: p.id,
         sku: p.sku,
         name: p.name,
+        image: p.image || "",
         quantity: qty,
         unitPrice: p.price,
         lineTotal,
@@ -86,9 +98,9 @@ export async function POST(req) {
 
     const delivery = subtotal >= SITE.freeOver ? 0 : SITE.delivery;
     const cod_amount = subtotal + delivery;
-
     const sessionUser = await getSessionUser();
-    const orderRecord = {
+
+    let orderRecord = {
       reference,
       userId: sessionUser?.id || null,
       createdAt: new Date().toISOString(),
@@ -98,10 +110,14 @@ export async function POST(req) {
       subtotal,
       delivery,
       cod_amount,
+      paymentMethod: "COD",
+      paymentStatus: "pending",
+      orderStatus: "Pending",
       maxum: {
         submitted: false,
         mode: null,
         order_number: null,
+        submissionStatus: "pending",
         status: "pending_submission",
         advance: { required: 200, paid: false },
         courier: null,
@@ -112,21 +128,24 @@ export async function POST(req) {
       },
     };
 
-    upsertOrder(orderRecord);
+    orderRecord = await upsertOrder(orderRecord);
 
+    const maxumPayload = {
+      reference,
+      cod_amount,
+      note: note || undefined,
+      customer: { name, phone, address, city },
+      items: resolvedItems.map((i) => ({ sku: i.sku, quantity: i.quantity })),
+    };
+
+    let warning = null;
     try {
-      const maxumRes = await createOrder({
-        reference,
-        cod_amount,
-        note: note || undefined,
-        customer: { name, phone, address, city },
-        items: resolvedItems.map((i) => ({ sku: i.sku, quantity: i.quantity })),
-      });
-
+      const maxumRes = await createOrder(maxumPayload);
       orderRecord.maxum = {
         submitted: true,
         mode: maxumRes.mode || "live",
         order_number: maxumRes.order_number || null,
+        submissionStatus: "submitted",
         status: maxumRes.status || "awaiting_advance",
         advance: maxumRes.advance || { required: 200, paid: false },
         courier: maxumRes.courier || null,
@@ -135,28 +154,47 @@ export async function POST(req) {
         last_error: null,
         updated_at: new Date().toISOString(),
       };
-      upsertOrder(orderRecord);
-
-      return NextResponse.json({ ok: true, order: orderRecord }, { status: 201 });
+      orderRecord = await upsertOrder(orderRecord);
+      await logMaxMartCall({
+        order_reference: reference,
+        action: "POST /orders",
+        request_payload: maxumPayload,
+        response_status: 201,
+        response_body: maxumRes,
+        success: true,
+      });
     } catch (apiErr) {
+      warning = apiErr.message || "Saved in HomeEase database, but MaxMart submission failed.";
       orderRecord.maxum = {
         ...orderRecord.maxum,
         submitted: false,
+        submissionStatus: "failed",
         status: "submission_failed",
-        last_error: apiErr.message || "Failed to submit to Maxum Mart",
+        last_error: warning,
         updated_at: new Date().toISOString(),
       };
-      upsertOrder(orderRecord);
-
-      return NextResponse.json(
-        {
-          ok: true,
-          warning: apiErr.message || "Saved locally, but Maxum Mart submission failed.",
-          order: orderRecord,
-        },
-        { status: 201 }
-      );
+      orderRecord = await upsertOrder(orderRecord);
+      await logMaxMartCall({
+        order_reference: reference,
+        action: "POST /orders",
+        request_payload: maxumPayload,
+        response_status: apiErr.status || 500,
+        response_body: apiErr.data || null,
+        success: false,
+        error_message: warning,
+      });
     }
+
+    // Send notifications (non-blocking)
+    try {
+      await sendAdminNewOrderEmail(orderRecord);
+      await sendCustomerOrderEmail(orderRecord, "Pending");
+    } catch {}
+
+    return NextResponse.json(
+      { ok: true, ...(warning ? { warning } : {}), order: orderRecord },
+      { status: 201 }
+    );
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err.message || "Order creation failed" },

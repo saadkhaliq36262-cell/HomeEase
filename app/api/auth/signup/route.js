@@ -38,7 +38,7 @@ export async function POST(req) {
     if (password !== confirmPassword) {
       return NextResponse.json({ ok: false, error: "Passwords do not match." }, { status: 422 });
     }
-    if (findUserByEmail(email)) {
+    if (await findUserByEmail(email)) {
       return NextResponse.json(
         { ok: false, error: "An account with this email address already exists." },
         { status: 409 }
@@ -47,7 +47,7 @@ export async function POST(req) {
 
     const { raw, hash } = createToken();
     const now = new Date().toISOString();
-    const user = upsertUser({
+    const user = await upsertUser({
       id: `usr_${crypto.randomUUID()}`,
       name,
       email,

@@ -1,17 +1,20 @@
 import { NextResponse } from "next/server";
 import { listProducts } from "@/lib/maxummart";
 import { products } from "@/lib/data";
-import { readDb, updateSyncState } from "@/lib/db";
+import { getSyncState, logMaxMartCall, updateSyncState } from "@/lib/db";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export async function GET() {
-  const db = readDb();
-  return NextResponse.json({
-    ok: true,
-    sync: db.sync,
-  });
+  const { response } = await requireAdmin();
+  if (response) return response;
+  const sync = await getSyncState();
+  return NextResponse.json({ ok: true, sync });
 }
 
 export async function POST() {
+  const { response } = await requireAdmin();
+  if (response) return response;
+
   try {
     const homeeaseBySku = new Map(products.map((p) => [p.sku, p]));
     const productsBySku = {};
@@ -51,13 +54,20 @@ export async function POST() {
       page++;
     }
 
-    const sync = updateSyncState({
+    const sync = await updateSyncState({
       lastSyncedAt: new Date().toISOString(),
       mode,
       totalFetched,
       matchedCount,
       unmatchedCount,
       productsBySku,
+    });
+
+    await logMaxMartCall({
+      action: "GET /products (sync)",
+      response_status: 200,
+      response_body: { mode, totalFetched, matchedCount, unmatchedCount },
+      success: true,
     });
 
     return NextResponse.json({ ok: true, sync });

@@ -12,12 +12,12 @@ export async function POST(req) {
       return NextResponse.json({ ok: false, error: "Please enter your email address." }, { status: 422 });
     }
 
-    const user = findUserByEmail(email);
+    const user = await findUserByEmail(email);
     let emailStatus = { sent: false, mode: "unconfigured" };
 
     if (user) {
       const { raw, hash } = createToken();
-      upsertUser({
+      await upsertUser({
         id: user.id,
         resetTokenHash: hash,
         resetTokenExpiresAt: Date.now() + 60 * 60 * 1000,

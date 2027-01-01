@@ -19,12 +19,12 @@ export async function POST(req) {
       return NextResponse.json({ ok: false, error: "Passwords do not match." }, { status: 422 });
     }
 
-    const user = findUserByResetTokenHash(hashToken(token));
+    const user = await findUserByResetTokenHash(hashToken(token));
     if (!user || !user.resetTokenExpiresAt || Date.now() > user.resetTokenExpiresAt) {
       return NextResponse.json({ ok: false, error: "Reset link is invalid or has expired." }, { status: 400 });
     }
 
-    upsertUser({
+    await upsertUser({
       id: user.id,
       passwordHash: hashPassword(password),
       resetTokenHash: null,

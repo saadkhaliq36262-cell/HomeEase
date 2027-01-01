@@ -9,7 +9,7 @@ export async function GET(req) {
   if (!token) {
     return NextResponse.json({ ok: false, error: "Verification token is missing." }, { status: 400 });
   }
-  const user = findUserByVerificationTokenHash(hashToken(token));
+  const user = await findUserByVerificationTokenHash(hashToken(token));
   if (!user) {
     return NextResponse.json({ ok: false, error: "Invalid or already used verification link." }, { status: 400 });
   }
@@ -17,7 +17,7 @@ export async function GET(req) {
     return NextResponse.json({ ok: false, error: "Verification link has expired. Please request a new one." }, { status: 400 });
   }
 
-  const updated = upsertUser({
+  const updated = await upsertUser({
     id: user.id,
     emailVerified: true,
     verificationTokenHash: null,
@@ -37,7 +37,7 @@ export async function POST(req) {
   }
 
   const { raw, hash } = createToken();
-  upsertUser({
+  await upsertUser({
     id: user.id,
     verificationTokenHash: hash,
     verificationExpiresAt: Date.now() + 24 * 60 * 60 * 1000,

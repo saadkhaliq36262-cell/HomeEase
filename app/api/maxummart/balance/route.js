@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { getBalance } from "@/lib/maxummart";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export async function GET() {
+  const { response } = await requireAdmin();
+  if (response) return response;
   try {
     const balance = await getBalance();
     return NextResponse.json({ ok: true, balance });

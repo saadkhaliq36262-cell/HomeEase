@@ -389,8 +389,11 @@ function AccountInner() {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-leaf px-3 py-1 text-xs font-semibold text-white">
+                          {o.orderStatus || "Pending"}
+                        </span>
                         <span className="rounded-full bg-sage px-3 py-1 text-xs font-semibold">
-                          {formatStatus(o.maxum?.status)}
+                          3PL: {formatStatus(o.maxum?.status)}
                         </span>
                         <button
                           type="button"
