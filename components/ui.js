@@ -3,8 +3,8 @@ import Link from "next/link";import Image from "next/image";import {useState} fr
 import {useStore} from "./store";import {money} from "@/lib/data";
 export function Art({src,images=[],icon,alt,className="aspect-square"}){const list=(images&&images.length?images:(src?[src]:[])).filter(Boolean);const[idx,setIdx]=useState(0);
 const current=list[idx]||"";
-return <div className={`relative isolate flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sand to-sage ${className}`}>
-{current?<Image src={current} alt={alt} fill sizes="(max-width:768px) 50vw,25vw" className="rounded-2xl object-cover object-center" onError={()=>setIdx(i=>i+1)}/>:<span role="img" aria-label={alt} className="text-6xl">{icon}</span>}</div>}
+return <div className={`relative isolate flex items-center justify-center overflow-hidden rounded-2xl bg-sand/50 ring-1 ring-inset ring-sand ${className}`}>
+{current?<Image src={current} alt={alt} fill sizes="(max-width:768px) 50vw,25vw" className="h-full w-full rounded-2xl object-cover object-center" onError={()=>setIdx(i=>i+1)}/>:<span role="img" aria-label={alt} className="text-6xl">{icon}</span>}</div>}
 export function Gallery({images=[],icon,alt}){const list=images.filter(Boolean);const[active,setActive]=useState(0);const[failed,setFailed]=useState({});
 const current=list[active]&&!failed[active]?list[active]:"";
 return <div className="space-y-3">
